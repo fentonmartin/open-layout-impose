@@ -1,0 +1,30 @@
+{
+  "name": "open-layout-impose",
+  "version": "26.0.1",
+  "description": "Print imposition for namecards and stickers, in the browser. No server, no upload.",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8080"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fentonmartin/open-layout-impose.git"
+  },
+  "homepage": "https://lab.fen.my.id/impose",
+  "author": "Fenton Martin",
+  "keywords": [
+    "imposition",
+    "print",
+    "namecard",
+    "sticker",
+    "pdf",
+    "browser",
+    "static"
+  ]
+}

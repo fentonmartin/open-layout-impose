@@ -1,0 +1,53 @@
+{
+  "schema": "impose-preset",
+  "version": 1,
+  "name": "Namecard 90x55mm A4 (10-up)",
+  "printer": "Canon PIXMA G2730",
+  "sheet": {
+    "size": "A4",
+    "orientation": "portrait",
+    "width_mm": 210.0,
+    "height_mm": 297.0
+  },
+  "margins": {
+    "borderless": false,
+    "margin_mm": 4.0
+  },
+  "card": {
+    "width_mm": 90.0,
+    "height_mm": 55.0,
+    "bleed_mm": 2.0
+  },
+  "grid": {
+    "cols": 2,
+    "rows": 5,
+    "gutter_x_mm": 3.0,
+    "gutter_y_mm": 3.0,
+    "offset_x_mm": 0.0,
+    "offset_y_mm": 0.0
+  },
+  "art": {
+    "mode": "auto"
+  },
+  "duplex": {
+    "flip": "long",
+    "rotate_back_180": false,
+    "back_offset_x_mm": 0.0,
+    "back_offset_y_mm": 0.0
+  },
+  "marks": {
+    "crop_marks": true,
+    "crop_length_mm": 3.0,
+    "calibration_marks": false,
+    "inset_mm": 6.0
+  },
+  "calibration": {
+    "calibration_round": 0,
+    "pass_label": "initial",
+    "side_a_color": "#0284C7",
+    "side_b_color": "#F97316",
+    "side_b_shape": "ring",
+    "observed_dx_mm": 0.0,
+    "observed_dy_mm": 0.0
+  }
+}
