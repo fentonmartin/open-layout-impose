@@ -30,6 +30,8 @@ test('every inline script parses', () => {
   });
 });
 
-test('the page declares English', () => {
-  assert.match(html, /<html lang="en"/);
+test('the page is bilingual (Indonesian default, English switch)', () => {
+  assert.match(html, /<html lang="(id|en)"/);
+  assert.ok(html.includes('data-id='), 'expected Indonesian text with data-id');
+  assert.ok(html.includes('data-en='), 'expected English text with data-en');
 });

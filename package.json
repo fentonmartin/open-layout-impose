@@ -1,7 +1,7 @@
 {
   "name": "open-layout-impose",
-  "version": "26.0.1",
-  "description": "Print imposition for namecards and stickers, in the browser. No server, no upload.",
+  "version": "26.0.3",
+  "description": "Impose: print imposition for namecards and stickers, in the browser. A simple tool designed for browser (web) users, with no server and no upload.",
   "type": "module",
   "license": "MIT",
   "private": false,
@@ -24,7 +24,9 @@
     "namecard",
     "sticker",
     "pdf",
+    "duplex",
     "browser",
-    "static"
+    "static",
+    "pwa"
   ]
 }

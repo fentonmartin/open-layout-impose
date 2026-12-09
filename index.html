@@ -1,123 +1,154 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="id" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Impose</title>
-<meta name="description" content="Print imposition for namecards and stickers, in the browser. No server, no upload.">
-<meta name="theme-color" content="#0B0B0E">
+<meta name="description" content="Imposisi cetak di browser: kartu nama 90×55 mm di A4, bleed, cetak bolak-balik manual, kalibrasi duplex, preset .json, PDF siap cetak tanpa printer. 100% di perangkat Anda, tanpa login.">
+<meta name="theme-color" content="#0b0d10">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/jpeg" href="avatar.jpg" />
+<link rel="apple-touch-icon" href="avatar.jpg" />
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-(function(){try{var t=localStorage.getItem('fen-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}var h=document.documentElement;if(t==='light'){h.classList.remove('dark');h.classList.add('light');}}catch(e){}})();
+(function(){var h=document.documentElement,t='dark';try{t=localStorage.getItem('fen-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';var l=localStorage.getItem('tools-lang');if(l==='en'||l==='id')h.lang=l;}catch(e){t='dark';}h.classList.remove('dark','light');h.classList.add(t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#9aa3b0':'#0b0d10');})();
 </script>
 <link rel="stylesheet" href="assets/site.css">
 <style>
-:root{--stage:#0F0F13}
-html.light{--stage:#E9EAED}
-/* workspace */
-.app{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:64px}
-.col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.panel{background:var(--raised);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.panel>summary,.panel>.ph{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:14.5px;color:var(--ti);letter-spacing:.01em}
+/* Impose: app styles. The shared chrome lives in assets/site.css. */
+:root{--stage:#0f0f13}
+html.light{--stage:#e9eaed}
+
+/* workspace: settings left, sheet preview right; preview first on phones */
+.app{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:32px;align-items:start}
+.col{display:flex;flex-direction:column;min-width:0}
+
+/* settings: collapsible sections separated by a hairline */
+.panel{border-top:1px solid var(--line)}
+.col>.panel:first-child{border-top:0}
+.panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;cursor:pointer;list-style:none;font:700 15px/1.3 var(--font-brand);color:var(--ink)}
 .panel>summary::-webkit-details-marker{display:none}
-.panel>summary::after{content:"+";font-family:'Inter',system-ui,sans-serif;color:var(--dim);font-size:16px}
-.panel[open]>summary::after{content:"−"}
-.panel>summary .tag,.ph .tag{font-family:'Inter',system-ui,sans-serif;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:400}
-.pb{padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line2)}
+.panel>summary::after{content:"+";font:400 18px/1 var(--font-body);color:var(--muted)}
+.panel[open]>summary::after{content:"\2212"}
+.panel>summary .tag{margin-left:auto;font:600 10.5px/1.4 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pb{display:flex;flex-direction:column;gap:12px;padding:2px 0 18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
 .fld.full{grid-column:1/-1}
-.fld>label,.lbl{font-size:12px;color:var(--dim);letter-spacing:.02em}
-.inw{display:flex;align-items:center;position:relative}
-input[type=number],input[type=text],select{width:100%;height:40px;background:var(--bg);color:var(--ti);border:1px solid var(--line);border-radius:9px;padding:0 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;transition:border-color .2s}
-select{font-family:'Inter',system-ui,sans-serif;font-size:13.5px;cursor:pointer}
-input[type=text]{font-family:'Inter',system-ui,sans-serif;font-size:13.5px}
-input:hover,select:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.fld>label,.lbl{font-size:12.5px;color:var(--muted)}
+.inw{position:relative;display:flex;align-items:center}
+.app input[type=number],.app input[type=text],.app select{height:42px;padding-top:0;padding-bottom:0;font-size:14px}
+.app input[type=number]{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.inw input[type=number]{padding-right:38px}
+.unit{position:absolute;right:12px;pointer-events:none;font-size:11px;color:var(--muted)}
 input[aria-invalid=true]{border-color:var(--err)}
 input[disabled],select[disabled]{opacity:.55}
-.unit{position:absolute;right:11px;font-family:'Inter',system-ui,sans-serif;font-size:11px;color:var(--dim);pointer-events:none}
-.inw input[type=number]{padding-right:38px}
-.chk{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--text);cursor:pointer;line-height:1.4}
-.chk input{width:18px;height:18px;margin-top:1px;accent-color:var(--gold);flex:none;cursor:pointer}
-input[type=color]{width:100%;height:40px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.chk{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;color:var(--soft)}
+.chk input{flex:none;width:18px;height:18px;margin-top:1px;cursor:pointer}
+input[type=color]{width:100%;height:42px;padding:3px;cursor:pointer;background:var(--field);border:1px solid var(--glass-edge);border-radius:14px}
 .swatches{display:flex;gap:6px;margin-top:6px}
-.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
-.sw:hover{border-color:var(--ti)}
-.hint{font-size:12px;color:var(--dim);line-height:1.5}
-.hint.warn{color:var(--warn)}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-.note{font-size:12.5px;line-height:1.55;color:var(--dim);border-left:2px solid var(--gold);padding:2px 0 2px 12px}
-html.light .note{border-left-color:var(--dim)}
-.readout{font-family:'Inter',system-ui,sans-serif;font-size:12px;color:var(--ti);background:var(--raised2);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;line-height:1.7}
-.drop{display:flex;flex-direction:column;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;transition:border-color .2s,background .2s}
-.drop.over{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,transparent)}
-.drop .nm{font-family:'Inter',system-ui,sans-serif;font-size:12px;color:var(--ti);overflow-wrap:anywhere}
+.sw{width:26px;height:26px;padding:0;cursor:pointer;border-radius:50%;border:2px solid var(--glass-edge)}
+.sw:hover{border-color:var(--ink)}
+.hint{font-size:12px;line-height:1.5;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.note{padding:2px 0 2px 12px;border-left:2px solid var(--glass-edge);font-size:13px;line-height:1.55;color:var(--muted)}
+.readout{padding:9px 14px;border:1px solid var(--line);border-radius:14px;font-size:12.5px;line-height:1.7;color:var(--ink)}
+.drop{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px dashed var(--glass-edge);border-radius:16px;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--ink);background:var(--glass)}
+.drop .nm{font-size:12.5px;overflow-wrap:anywhere;color:var(--ink)}
 .file-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
-/* stage */
-.stage-panel{position:sticky;top:88px}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line2)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:100px;overflow:hidden}
-.seg button{background:transparent;border:0;color:var(--dim);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12.5px;padding:8px 14px;cursor:pointer;transition:.2s}
-.seg button[aria-pressed=true]{background:var(--gold);color:var(--btn-ink);text-shadow:var(--btn-ink-shadow)}
-.stage{background:var(--stage);padding:18px;display:flex;justify-content:center;align-items:flex-start;min-height:320px}
-#cv{display:block;max-width:100%;height:auto;background:#fff;box-shadow:var(--shadow);border-radius:2px}
-.stage-foot{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--line2);font-family:'Inter',system-ui,sans-serif;font-size:11.5px;color:var(--dim)}
-.legend{display:flex;gap:14px;flex-wrap:wrap}
-.legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
-.export{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:14px 16px;border-top:1px solid var(--line2)}
+/* sheet preview */
+.stage-panel{position:sticky;top:24px;overflow:hidden;border:1px solid var(--line);border-radius:22px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px}
+.seg{display:inline-flex;overflow:hidden;border-radius:999px;background:var(--icon-bg);border:1px solid var(--glass-edge);box-shadow:var(--raise)}
+.seg button{padding:8px 14px;cursor:pointer;border:0;background:transparent;font:600 13px/1.2 var(--font-body);color:var(--soft);transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+.mono{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--soft)}
+.stage{display:flex;justify-content:center;align-items:flex-start;min-height:320px;padding:18px;background:var(--stage)}
+#cv{display:block;max-width:100%;height:auto;border-radius:2px;background:#fff;box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
+.stage-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:10px 16px;font-size:12px;color:var(--muted)}
+.stage-foot #cv-full{padding:7px 10px}
+.stage-foot #cv-full svg{width:15px;height:15px}
+/* full screen preview: the sheet fills the screen and can be zoomed */
+.stage:fullscreen,.stage:-webkit-full-screen,
+.stage.stage-overlay{display:block;text-align:center;overflow:auto;padding:12px;background:var(--stage)}
+.stage:fullscreen #cv,.stage:-webkit-full-screen #cv,
+.stage.stage-overlay #cv{margin:0 auto}
+.stage.stage-overlay{position:fixed;inset:0;z-index:60;border-radius:0}
+/* in full screen and in overlay mode the bar floats over the sheet at the bottom */
+.zoom-bar{position:fixed;left:50%;bottom:18px;z-index:10;transform:translateX(-50%);display:flex;align-items:center;gap:6px;
+  padding:8px 10px;border-radius:999px;background:var(--panel,rgba(22,25,30,.94));border:1px solid var(--glass-edge);box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
+.zoom-val{min-width:46px;text-align:center;font:600 13px/1 var(--font-body);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px}
+.legend i{display:inline-block;width:14px;height:0;margin-right:6px;vertical-align:middle;border-top:2px solid}
+/* export: inside the preview panel, two groups, each a 3-column grid */
+.export{display:flex;flex-direction:column;gap:20px;padding:14px 16px;border-top:1px solid var(--line)}
+.export-group{display:flex;flex-direction:column;gap:10px}
+.export-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .export .btn{width:100%}
-.export h3{grid-column:1/-1;font-family:'Inter',system-ui,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);font-weight:400}
-.status{padding:10px 16px;border-top:1px solid var(--line2);font-size:13px;min-height:42px}
-.status.err{color:var(--err)}.status.ok{color:var(--ok)}
-.banner{border:1px solid var(--line);background:var(--raised2);border-radius:12px;padding:12px 16px;font-size:13px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.export h3{font:600 11px/1.4 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.status{min-height:42px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px}
+.status.err{color:var(--err)}
+.status.ok{color:var(--ok)}
+.banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;font-size:13px}
 .banner.err{border-color:var(--err);color:var(--err)}
-.banner.warn{border-color:var(--warn)}
 
 @media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}.stage-panel{position:static}#right{order:-1}}
-@media(max-width:560px){.grid2{grid-template-columns:1fr 1fr}.stage{padding:10px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media print{body>nav,footer,.col,.export,.toolbar,.app-hero,#features,#faq{display:none}}
+@media(max-width:560px){.stage{padding:10px}}
+@media print{.tool-hero,.col,.export,.toolbar,#features,#faq,.zoom-bar,#cv-full{display:none}}
 </style>
 </head>
 <body>
 <div class="shell-backdrop" aria-hidden="true"></div>
 <div class="shell-stage"><div class="glass-page">
-<a href="#tool" class="skip-link">Skip to the tool</a>
-<nav aria-label="Main navigation">
+<a href="#tool" class="skip-link" data-id="Lewati ke alat" data-en="Skip to the tool">Lewati ke alat</a>
+<nav aria-label="Navigasi utama" data-aria-id="Navigasi utama" data-aria-en="Main navigation">
   <div class="wrap nav-in">
-    <a href="./" class="brand" aria-label="Fenton Martin — Impose">
-      <span class="brand-name">Fenton Martin</span>
-      <span class="sub">Impose</span>
-    </a>
+    <a href="../" class="brand"><span class="wordmark">Labs</span></a>
     <div class="nav-links" id="nav-links">
-      <a href="../">Labs</a>
-      <a href="#tool">Impose</a>
-      <a href="#features">Features</a>
+      <a href="#features" data-id="Fitur" data-en="Features">Fitur</a>
       <a href="#faq">FAQ</a>
-      
     </div>
     <div class="controls">
+      <div class="ctrl" role="group" aria-label="Language">
+        <button id="id-btn" class="active" aria-pressed="true" type="button">ID</button>
+        <button id="en-btn" aria-pressed="false" type="button">EN</button>
+      </div>
       <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle theme" aria-pressed="false">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
     </div>
-    <button class="hamburger" id="hamburger" type="button" aria-label="Menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
 <main id="main-content">
+<section class="tool-hero"><div class="wrap"><h1>Impose</h1></div></section>
 <section id="tool" class="wrap" aria-label="Impose tool">
-  <div id="lib-banner" class="banner warn" role="alert" hidden style="margin-bottom:14px"><span id="lib-msg"></span></div>
-  <div id="url-banner" class="banner" role="status" hidden style="margin-bottom:14px"><span id="url-msg"></span><button class="btn btn-ghost btn-sm" id="url-x" type="button">Dismiss</button></div>
+  <section id="gate" class="gate" hidden>
+    <h2 data-id="Sebelum mulai" data-en="Before you start">Sebelum mulai</h2>
+    <div class="disclaimer" tabindex="0">
+      <p><strong>Disclaimer.</strong> <span data-id="Aplikasi ini disediakan apa adanya (as is), tanpa jaminan apa pun." data-en="This app is provided as is, without any warranty.">Aplikasi ini disediakan apa adanya (as is), tanpa jaminan apa pun.</span></p>
+      <ul>
+        <li data-id="Kami tidak menanggung akibat dari penggunaan aplikasi, termasuk hasil cetak yang tidak pas, ukuran atau warna yang berbeda dari layar, atau kerugian yang timbul karenanya." data-en="We are not responsible for the consequences of using the app, including prints that do not line up, sizes or colours that differ from the screen, or losses that follow.">Kami tidak menanggung akibat dari penggunaan aplikasi, termasuk hasil cetak yang tidak pas, ukuran atau warna yang berbeda dari layar, atau kerugian yang timbul karenanya.</li>
+        <li data-id="Anda bertanggung jawab atas berkas desain, pengaturan cetak, dan hasil cetaknya." data-en="You are responsible for your artwork, the print settings and the printed result.">Anda bertanggung jawab atas berkas desain, pengaturan cetak, dan hasil cetaknya.</li>
+        <li data-id="Kami menjamin bahwa aplikasi ini tidak mengirim data apa pun ke server kami. Desain diproses di browser Anda, halaman ini tidak memuat skrip pihak ketiga, dan batas jaringannya menolak koneksi keluar. Anda dapat memeriksanya di kode sumber." data-en="We guarantee that this app sends no data to our server. Artwork is processed in your browser, the page loads no third-party scripts, and its network rules refuse outgoing connections. You can verify this in the source code.">Kami menjamin bahwa aplikasi ini tidak mengirim data apa pun ke server kami. Desain diproses di browser Anda, halaman ini tidak memuat skrip pihak ketiga, dan batas jaringannya menolak koneksi keluar. Anda dapat memeriksanya di kode sumber.</li>
+        <li data-id="Penyedia hosting dapat mencatat permintaan halaman (alamat IP dan waktu akses) seperti pada situs statis lainnya. Itu bukan data yang diisi atau diunggah di aplikasi ini." data-en="The hosting provider may log page requests (IP address and access time) like any static site. That is not data entered or uploaded in this app.">Penyedia hosting dapat mencatat permintaan halaman (alamat IP dan waktu akses) seperti pada situs statis lainnya. Itu bukan data yang diisi atau diunggah di aplikasi ini.</li>
+        <li data-id="Pengaturan dan preset hanya ada di browser ini, dalam bentuk teks. Menghapus data browser atau cache akan menghapusnya." data-en="Settings and presets live only in this browser, as plain text. Clearing browser data or cache deletes them.">Pengaturan dan preset hanya ada di browser ini, dalam bentuk teks. Menghapus data browser atau cache akan menghapusnya.</li>
+      </ul>
+    </div>
+    <label class="check"><input type="checkbox" id="ack"> <span data-id="Saya sudah membaca dan menyetujui disclaimer ini." data-en="I have read and agree to this disclaimer.">Saya sudah membaca dan menyetujui disclaimer ini.</span></label>
+    <button id="ack-btn" class="btn btn-primary btn-sm" type="button" disabled data-id="Lanjut" data-en="Continue">Lanjut</button>
+  </section>
+
+  <div id="app-main" hidden>
+  <div id="lib-banner" class="banner warn" role="alert" hidden><span id="lib-msg"></span></div>
+  <div id="url-banner" class="banner" role="status" hidden><span id="url-msg"></span><button class="btn btn-ghost btn-sm" id="url-x" type="button" data-id="Tutup" data-en="Dismiss">Tutup</button></div>
   <div class="app">
     <div class="col" id="controls"><!-- panels are generated by the script --></div>
 
@@ -125,76 +156,95 @@ html.light .note{border-left-color:var(--dim)}
       <div class="panel stage-panel" id="stage-panel">
         <div class="toolbar">
           <div class="seg" role="group" aria-label="View" id="seg-view">
-            <button type="button" data-v="front" aria-pressed="true"><span>Front</span></button>
-            <button type="button" data-v="back" aria-pressed="false"><span>Back</span></button>
-            <button type="button" data-v="overlay" aria-pressed="false"><span>Overlay</span></button>
+            <button type="button" data-v="front" aria-pressed="true"><span data-id="Depan" data-en="Front">Depan</span></button>
+            <button type="button" data-v="back" aria-pressed="false"><span data-id="Belakang" data-en="Back">Belakang</span></button>
+            <button type="button" data-v="overlay" aria-pressed="false"><span data-id="Overlay" data-en="Overlay">Overlay</span></button>
           </div>
           <div class="seg" role="group" aria-label="Content" id="seg-content">
-            <button type="button" data-c="art" aria-pressed="true"><span>Artwork</span></button>
-            <button type="button" data-c="cal" aria-pressed="false"><span>Calibration sheet</span></button>
+            <button type="button" data-c="art" aria-pressed="true"><span data-id="Desain" data-en="Artwork">Desain</span></button>
+            <button type="button" data-c="cal" aria-pressed="false"><span data-id="Lembar Kalibrasi" data-en="Calibration Sheet">Lembar Kalibrasi</span></button>
           </div>
           <div class="row" style="align-items:center">
             <button class="btn btn-ghost btn-sm" id="sheet-prev" type="button" aria-label="Previous sheet">‹</button>
             <span class="mono" style="font-size:12px" id="sheet-lbl">1 / 1</span>
             <button class="btn btn-ghost btn-sm" id="sheet-next" type="button" aria-label="Next sheet">›</button>
-            <label class="chk" style="margin-left:6px"><input type="checkbox" id="chk-guides" checked><span>Guides</span></label>
+            <label class="chk" style="margin-left:6px"><input type="checkbox" id="chk-guides" checked><span data-id="Panduan" data-en="Guides">Panduan</span></label>
           </div>
         </div>
-        <div class="stage"><canvas id="cv" width="600" height="848" role="img" aria-label="Sheet preview"></canvas></div>
+        <div class="stage">
+          <canvas id="cv" width="600" height="848" role="img" aria-label="Sheet preview"></canvas>
+          <div class="zoom-bar" id="zoom-bar" hidden>
+            <button class="btn btn-ghost btn-sm" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+            <span class="zoom-val" id="zoom-val">100%</span>
+            <button class="btn btn-ghost btn-sm" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button class="btn btn-ghost btn-sm" id="zoom-fit" type="button" data-id="Pas Layar" data-en="Fit">Pas Layar</button>
+            <button class="btn btn-ghost btn-sm" id="zoom-close" type="button" data-id="Tutup" data-en="Close">Tutup</button>
+          </div>
+        </div>
         <div class="stage-foot">
           <span id="info" aria-live="polite"></span>
-          <span class="legend"><span><i style="border-color:#E5007D"></i><span>Trim</span></span><span><i style="border-color:#00A6D6;border-top-style:dashed"></i><span>Bleed</span></span><span><i style="border-color:#8E8E93;border-top-style:dashed"></i><span>Printable</span></span></span>
+          <span class="legend"><span><i style="border-color:#E5007D"></i><span data-id="Trim" data-en="Trim">Trim</span></span><span><i style="border-color:#00A6D6;border-top-style:dashed"></i><span data-id="Bleed" data-en="Bleed">Bleed</span></span><span><i style="border-color:#8E8E93;border-top-style:dashed"></i><span data-id="Area cetak" data-en="Printable">Area cetak</span></span></span>
+          <button class="btn btn-ghost btn-sm" id="cv-full" type="button" data-aria-id="Perbesar pratinjau" data-aria-en="Enlarge preview" aria-label="Enlarge preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
         </div>
         <div class="export">
-          <h3>Export print-ready PDF (100%, Actual Size)</h3>
-          <button class="btn btn-primary" id="ex-both" type="button"><span>Combined PDF (A+B)</span></button>
-          <button class="btn btn-ghost" id="ex-a" type="button"><span>Side A (front)</span></button>
-          <button class="btn btn-ghost" id="ex-b" type="button"><span>Side B (back)</span></button>
-          <h3>Duplex calibration sheet</h3>
-          <button class="btn btn-ghost" id="cx-a" type="button"><span>Pass 1 · Side A</span></button>
-          <button class="btn btn-ghost" id="cx-b" type="button"><span>Pass 2 · Side B</span></button>
-          <button class="btn btn-ghost" id="cx-both" type="button"><span>Both (2 pages)</span></button>
+          <div class="export-group">
+            <h3 data-id="Ekspor PDF siap cetak (100%, Actual Size)" data-en="Export print-ready PDF (100%, Actual Size)">Ekspor PDF siap cetak (100%, Actual Size)</h3>
+            <div class="export-grid">
+              <button class="btn btn-primary btn-sm" id="ex-both" type="button"><span data-id="Gabungan" data-en="Combined">Gabungan</span></button>
+              <button class="btn btn-ghost btn-sm" id="ex-a" type="button"><span data-id="Sisi A" data-en="Side A">Sisi A</span></button>
+              <button class="btn btn-ghost btn-sm" id="ex-b" type="button"><span data-id="Sisi B" data-en="Side B">Sisi B</span></button>
+            </div>
+          </div>
+          <div class="export-group">
+            <h3 data-id="Lembar kalibrasi duplex" data-en="Duplex calibration sheet">Lembar kalibrasi duplex</h3>
+            <div class="export-grid">
+              <button class="btn btn-primary btn-sm" id="cx-a" type="button"><span data-id="Pass 1" data-en="Pass 1">Pass 1</span></button>
+              <button class="btn btn-ghost btn-sm" id="cx-b" type="button"><span data-id="Pass 2" data-en="Pass 2">Pass 2</span></button>
+              <button class="btn btn-ghost btn-sm" id="cx-both" type="button"><span data-id="Keduanya" data-en="Both">Keduanya</span></button>
+            </div>
+          </div>
         </div>
         <div class="status" id="status" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
+  </div>
 </section>
 
 <section id="features" class="sec">
   <div class="wrap">
-    <span class="eyebrow">Features</span>
-    <h2 class="sec-h">Built seriously, feels simple.</h2>
+    <span class="eyebrow" data-id="Fitur" data-en="Features">Fitur</span>
+    <h2 class="sec-h" data-id="Dibuat serius, terasa sederhana." data-en="Built seriously, feels simple.">Dibuat serius, terasa sederhana.</h2>
     <div class="cards">
       <article class="card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <h3>Private by design</h3>
-        <p>Your artwork is processed on your device and never uploaded. No account, no cookies, no trackers.</p>
+        <h3 data-id="Privat sepenuhnya" data-en="Private by design">Privat sepenuhnya</h3>
+        <p data-id="Desain Anda diproses di perangkat Anda dan tidak pernah diunggah. Tanpa akun, tanpa cookie, tanpa pelacak." data-en="Your artwork is processed on your device and never uploaded. No account, no cookies, no trackers.">Desain Anda diproses di perangkat Anda dan tidak pernah diunggah. Tanpa akun, tanpa cookie, tanpa pelacak.</p>
       </article>
       <article class="card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM3 12h18M12 3v18"/></svg>
-        <h3>Precise layout</h3>
-        <p>Default 10 cards of 90 × 55 mm on A4 with 2 mm bleed. Auto-Fit, plus A3, SRA3, F4, Letter and custom sizes.</p>
+        <h3 data-id="Tata letak presisi" data-en="Precise layout">Tata letak presisi</h3>
+        <p data-id="Bawaan 10 kartu 90 × 55 mm di A4 dengan bleed 2 mm. Ada Auto-Fit, plus A3, SRA3, F4, Letter, dan ukuran custom." data-en="Default 10 cards of 90 × 55 mm on A4 with 2 mm bleed. Auto-Fit, plus A3, SRA3, F4, Letter and custom sizes.">Bawaan 10 kartu 90 × 55 mm di A4 dengan bleed 2 mm. Ada Auto-Fit, plus A3, SRA3, F4, Letter, dan ukuran custom.</p>
       </article>
       <article class="card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/></svg>
-        <h3>Vector PDF stays sharp</h3>
-        <p>PDF artwork is placed as vectors, PNG and JPG as images. The result is a PDF at the exact page size for 100% printing.</p>
+        <h3 data-id="PDF vektor tetap tajam" data-en="Vector PDF stays sharp">PDF vektor tetap tajam</h3>
+        <p data-id="Desain PDF ditempatkan sebagai vektor, PNG dan JPG sebagai gambar. Hasilnya PDF berukuran halaman persis untuk cetak 100%." data-en="PDF artwork is placed as vectors, PNG and JPG as images. The result is a PDF at the exact page size for 100% printing.">Desain PDF ditempatkan sebagai vektor, PNG dan JPG sebagai gambar. Hasilnya PDF berukuran halaman persis untuk cetak 100%.</p>
       </article>
       <article class="card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-        <h3>Manual double-sided printing</h3>
-        <p>Long-edge and short-edge flip, optional 180° back rotation, and Front, Back or Overlay preview.</p>
+        <h3 data-id="Cetak bolak-balik manual" data-en="Manual double-sided printing">Cetak bolak-balik manual</h3>
+        <p data-id="Long-edge dan short-edge flip, putar belakang 180°, dan pratinjau Depan, Belakang, atau Overlay." data-en="Long-edge and short-edge flip, optional 180° back rotation, and Front, Back or Overlay preview.">Long-edge dan short-edge flip, putar belakang 180°, dan pratinjau Depan, Belakang, atau Overlay.</p>
       </article>
       <article class="card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-        <h3>Calibrate once</h3>
-        <p>Two colour-coded test sheets and an offset calculator fill in the back shift for you, so front and back line up.</p>
+        <h3 data-id="Kalibrasi sekali ukur" data-en="Calibrate once">Kalibrasi sekali ukur</h3>
+        <p data-id="Dua lembar uji berwarna dan kalkulator offset mengisi geseran belakang untuk Anda, supaya depan dan belakang pas." data-en="Two colour-coded test sheets and an offset calculator fill in the back shift for you, so front and back line up.">Dua lembar uji berwarna dan kalkulator offset mengisi geseran belakang untuk Anda, supaya depan dan belakang pas.</p>
       </article>
       <article class="card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
-        <h3>Presets &amp; automation</h3>
-        <p>Save settings as .json, share by ?preset= link, or drive batch jobs from the same settings.</p>
+        <h3 data-id="Preset &amp; otomasi" data-en="Presets &amp; automation">Preset &amp; otomasi</h3>
+        <p data-id="Simpan pengaturan sebagai .json, bagikan lewat tautan ?preset=, atau jalankan impose.py untuk Hermes Agent dan pekerjaan batch." data-en="Save settings as .json, share by ?preset= link, or run impose.py for Hermes Agent and batch jobs.">Simpan pengaturan sebagai .json, bagikan lewat tautan ?preset=, atau jalankan impose.py untuk Hermes Agent dan pekerjaan batch.</p>
       </article>
     </div>
   </div>
@@ -203,43 +253,65 @@ html.light .note{border-left-color:var(--dim)}
 <section id="faq" class="sec sec-alt">
   <div class="wrap narrow">
     <span class="eyebrow">FAQ</span>
-    <h2 class="sec-h">Common questions</h2>
+    <h2 class="sec-h" data-id="Pertanyaan umum" data-en="Common questions">Pertanyaan umum</h2>
     <div class="faq">
       <details>
-        <summary>Is my artwork uploaded to a server?</summary>
-        <p>No. All calculation and PDF building happens in your browser. The site has no backend, uses no cookies and has no analytics. Only your settings (presets) are kept in your browser, never your artwork files.</p>
+        <summary data-id="Apa itu Impose?" data-en="What is Impose?">Apa itu Impose?</summary>
+        <p data-id="Impose adalah alat sederhana yang dirancang untuk pengguna browser (web) untuk menyusun kartu nama dan stiker sebelum dicetak. Anda mengatur ukuran kertas, kartu, bleed, margin, dan grid, memilih cara lembar dibalik, lalu mengunduh PDF siap cetak. Desain diproses di perangkat Anda, tanpa akun dan tanpa server, dan alatnya bisa dipasang seperti aplikasi." data-en="Impose is a simple tool designed for browser (web) users to lay out namecards and stickers before printing. You set the paper, card, bleed, margin and grid, choose how the sheets turn over, then download a print-ready PDF. Your artwork is processed on your device, with no account and no server, and the tool can be installed like an app.">Impose adalah alat sederhana yang dirancang untuk pengguna browser (web) untuk menyusun kartu nama dan stiker sebelum dicetak. Anda mengatur ukuran kertas, kartu, bleed, margin, dan grid, memilih cara lembar dibalik, lalu mengunduh PDF siap cetak. Desain diproses di perangkat Anda, tanpa akun dan tanpa server, dan alatnya bisa dipasang seperti aplikasi.</p>
       </details>
       <details>
-        <summary>Which artwork formats work?</summary>
-        <p>PDF (1 page, 2 pages = front and back, or many pages), PNG and JPG. PDF stays vector and sharp; for PNG/JPG use at least 300 dpi.</p>
+        <summary data-id="Kenapa alat ini dibuat?" data-en="Why was this tool made?">Kenapa alat ini dibuat?</summary>
+<p data-id="Agar file cetak bisa disiapkan sendiri tanpa aplikasi desain yang mahal atau layanan online. Ukuran dan garis potong dihitung persis pada ukuran kertas asli, dan desain Anda tidak pernah diunggah. Alat ini dibuat untuk kebutuhan pribadi, awalnya untuk printer Canon PIXMA G2730, lalu dibagikan terbuka di <a href=&quot;https://lab.fen.my.id&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>lab.fen.my.id</a>." data-en="So a print file can be prepared yourself, without an expensive design app or an online service. Sizes and cut lines are computed against the real paper size, and your artwork is never uploaded. It was built for personal use, first for a Canon PIXMA G2730, then shared openly at <a href=&quot;https://lab.fen.my.id&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>lab.fen.my.id</a>.">Agar file cetak bisa disiapkan sendiri tanpa aplikasi desain yang mahal atau layanan online. Ukuran dan garis potong dihitung persis pada ukuran kertas asli, dan desain Anda tidak pernah diunggah. Alat ini dibuat untuk kebutuhan pribadi, awalnya untuk printer Canon PIXMA G2730, lalu dibagikan terbuka di <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a>.</p>
       </details>
       <details>
-        <summary>Why print at 100% / Actual Size?</summary>
-        <p>The PDF is built at the exact paper size. Printing with “Fit to Page” changes the card size slightly and the trim lines no longer match.</p>
+        <summary data-id="Bagaimana cara kerjanya?" data-en="How does it work?">Bagaimana cara kerjanya?</summary>
+        <p data-id="Semua perhitungan dan pembuatan PDF terjadi di browser. Desain PDF ditempatkan sebagai vektor, sedangkan PNG dan JPG sebagai gambar. Alat memetakan kartu pada lembar, menambahkan bleed dan tanda potong, lalu menyiapkan halaman belakang sesuai mode flip. Karena lembar asli bisa bergeser, panel Kalibrasi mengukur selisihnya dan mengisi offset belakang. Hasilnya PDF seukuran halaman untuk dicetak 100 persen." data-en="All calculation and PDF building happen in the browser. PDF artwork is placed as vectors, PNG and JPG as images. The tool maps the cards onto the sheet, adds bleed and crop marks, then prepares the back page according to the flip mode. Because real sheets can shift, the Calibration panel measures the difference and fills in the back offset. The result is a PDF at the exact page size, meant to be printed at 100 percent.">Semua perhitungan dan pembuatan PDF terjadi di browser. Desain PDF ditempatkan sebagai vektor, sedangkan PNG dan JPG sebagai gambar. Alat memetakan kartu pada lembar, menambahkan bleed dan tanda potong, lalu menyiapkan halaman belakang sesuai mode flip. Karena lembar asli bisa bergeser, panel Kalibrasi mengukur selisihnya dan mengisi offset belakang. Hasilnya PDF seukuran halaman untuk dicetak 100 persen.</p>
       </details>
       <details>
-        <summary>Front and back do not line up. What now?</summary>
-        <p>Do the one-time calibration: print the two test sheets, measure the difference and the tool fills in the back offset.</p>
+        <summary data-id="Apakah desain saya diunggah ke server?" data-en="Is my artwork uploaded to a server?">Apakah desain saya diunggah ke server?</summary>
+        <p data-id="Tidak. Semua perhitungan dan pembuatan PDF terjadi di browser Anda. Situs ini tidak punya backend, tidak memakai cookie, dan tidak ada analitik. Hanya pengaturan (preset) yang disimpan di browser Anda, bukan file desain." data-en="No. All calculation and PDF building happens in your browser. The site has no backend, uses no cookies and has no analytics. Only your settings (presets) are kept in your browser, never your artwork files.">Tidak. Semua perhitungan dan pembuatan PDF terjadi di browser Anda. Situs ini tidak punya backend, tidak memakai cookie, dan tidak ada analitik. Hanya pengaturan (preset) yang disimpan di browser Anda, bukan file desain.</p>
       </details>
       <details>
-        <summary>Does it work for other printers or sizes?</summary>
-        <p>Yes. The notes are written for the Canon PIXMA G2730, but sheet, card, margin and flip settings can be adapted to any printer or job. Calibrate on your own printer.</p>
+        <summary data-id="Format desain apa yang bisa dipakai?" data-en="Which artwork formats work?">Format desain apa yang bisa dipakai?</summary>
+        <p data-id="PDF (1 halaman, 2 halaman = depan dan belakang, atau banyak halaman), PNG, dan JPG. PDF tetap vektor dan tajam; untuk PNG/JPG pakai resolusi minimal 300 dpi." data-en="PDF (1 page, 2 pages = front and back, or many pages), PNG and JPG. PDF stays vector and sharp; for PNG/JPG use at least 300 dpi.">PDF (1 halaman, 2 halaman = depan dan belakang, atau banyak halaman), PNG, dan JPG. PDF tetap vektor dan tajam; untuk PNG/JPG pakai resolusi minimal 300 dpi.</p>
       </details>
       <details>
-        <summary>Can I install it as an app?</summary>
-        <p>Yes. Click the install icon in the browser address bar (Chrome/Edge/Android), or on iPhone: Share → Add to Home Screen.</p>
+        <summary data-id="Kenapa harus dicetak 100% / Actual Size?" data-en="Why print at 100% / Actual Size?">Kenapa harus dicetak 100% / Actual Size?</summary>
+        <p data-id="PDF dibuat persis seukuran kertas. Jika dicetak dengan “Fit to Page”, ukuran kartu berubah sedikit dan garis potong jadi tidak tepat." data-en="The PDF is built at the exact paper size. Printing with “Fit to Page” changes the card size slightly and the trim lines no longer match.">PDF dibuat persis seukuran kertas. Jika dicetak dengan “Fit to Page”, ukuran kartu berubah sedikit dan garis potong jadi tidak tepat.</p>
+      </details>
+      <details>
+        <summary data-id="Depan dan belakang tidak pas. Apa yang harus dilakukan?" data-en="Front and back do not line up. What now?">Depan dan belakang tidak pas. Apa yang harus dilakukan?</summary>
+        <p data-id="Lakukan kalibrasi sekali ukur: cetak dua lembar uji, ukur selisihnya, dan alat akan mengisi offset belakang." data-en="Do the one-time calibration: print the two test sheets, measure the difference and the tool fills in the back offset.">Lakukan kalibrasi sekali ukur: cetak dua lembar uji, ukur selisihnya, dan alat akan mengisi offset belakang.</p>
+      </details>
+      <details>
+        <summary data-id="Apakah bisa untuk printer atau ukuran lain?" data-en="Does it work for other printers or sizes?">Apakah bisa untuk printer atau ukuran lain?</summary>
+        <p data-id="Bisa. Catatan di sini ditulis untuk Canon PIXMA G2730, tetapi ukuran lembar, kartu, margin, dan flip bisa diatur untuk printer atau pekerjaan apa pun. Lakukan kalibrasi di printer Anda sendiri." data-en="Yes. The notes are written for the Canon PIXMA G2730, but sheet, card, margin and flip settings can be adapted to any printer or job. Calibrate on your own printer.">Bisa. Catatan di sini ditulis untuk Canon PIXMA G2730, tetapi ukuran lembar, kartu, margin, dan flip bisa diatur untuk printer atau pekerjaan apa pun. Lakukan kalibrasi di printer Anda sendiri.</p>
+      </details>
+      <details>
+        <summary data-id="Bisakah dipasang sebagai aplikasi?" data-en="Can I install it as an app?">Bisakah dipasang sebagai aplikasi?</summary>
+        <p data-id="Bisa. Klik ikon pasang di bilah alamat browser (Chrome/Edge/Android), atau di iPhone: Bagikan → Tambah ke Layar Utama." data-en="Yes. Click the install icon in the browser address bar (Chrome/Edge/Android), or on iPhone: Share → Add to Home Screen.">Bisa. Klik ikon pasang di bilah alamat browser (Chrome/Edge/Android), atau di iPhone: Bagikan → Tambah ke Layar Utama.</p>
+      </details>
+      <details>
+        <summary data-id="Apakah Impose open source?" data-en="Is Impose open source?">Apakah Impose open source?</summary>
+<p data-id="Ya. Kode inti Impose bersifat terbuka (lisensi MIT): siapa pun boleh membaca, memakai, mengubah, dan menyebarkannya, selama lisensi dan atribusinya tetap disertakan. Pustaka PDF di dalamnya punya lisensinya sendiri (pdf-lib MIT, pdf.js Apache-2.0). Prinsipnya, pekerjaan yang bisa diperiksa lebih mudah dipercaya, dan alat yang berguna menjadi lebih bermanfaat bila boleh dikembangkan bersama. Karena itu kode inti setiap alat di <a href=&quot;https://lab.fen.my.id&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>lab.fen.my.id</a> diterbitkan terbuka, agar bisa diperiksa siapa saja dan tidak berhenti pada satu orang. Budaya ini yang ingin dijaga: berbagi, bukan mengunci." data-en="Yes. Impose core code is open (MIT licence): anyone may read, use, change and share it, as long as the licence and attribution stay with it. The PDF libraries inside keep their own licences (pdf-lib MIT, pdf.js Apache-2.0). The principle is that work which can be inspected is easier to trust, and a useful tool goes further when others may build on it. That is why the core code of every tool on <a href=&quot;https://lab.fen.my.id&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>lab.fen.my.id</a> is published openly, so anyone can inspect it and it does not stop with one person. That is the culture we want to keep: sharing, not locking up.">Ya. Kode inti Impose bersifat terbuka (lisensi MIT): siapa pun boleh membaca, memakai, mengubah, dan menyebarkannya, selama lisensi dan atribusinya tetap disertakan. Pustaka PDF di dalamnya punya lisensinya sendiri (pdf-lib MIT, pdf.js Apache-2.0). Prinsipnya, pekerjaan yang bisa diperiksa lebih mudah dipercaya, dan alat yang berguna menjadi lebih bermanfaat bila boleh dikembangkan bersama. Karena itu kode inti setiap alat di <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a> diterbitkan terbuka, agar bisa diperiksa siapa saja dan tidak berhenti pada satu orang. Budaya ini yang ingin dijaga: berbagi, bukan mengunci.</p>
+      </details>
+      <details>
+        <summary data-id="Ingin ikut kontribusi?" data-en="Want to contribute?">Ingin ikut kontribusi?</summary>
+        <p data-id="Silakan. Kode inti Impose terbuka di <a href=&quot;https://github.com/fentonmartin/open-layout-impose&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>open-layout-impose</a>, tempat Anda bisa membuka issue atau mengirim pull request. Untuk ide, laporan lain, atau kerja sama, hubungi <a href=&quot;https://fen.my.id&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Fenton Martin</a>." data-en="Please do. Impose core code is open at <a href=&quot;https://github.com/fentonmartin/open-layout-impose&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>open-layout-impose</a>, where you can open an issue or send a pull request. For ideas, other reports or collaboration, contact <a href=&quot;https://fen.my.id&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Fenton Martin</a>.">Silakan. Kode inti Impose terbuka di <a href="https://github.com/fentonmartin/open-layout-impose" target="_blank" rel="noopener">open-layout-impose</a>, tempat Anda bisa membuka issue atau mengirim pull request. Untuk ide, laporan lain, atau kerja sama, hubungi <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a>.</p>
       </details>
     </div>
   </div>
 </section>
 </main>
 
-<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span></div>
-
 <footer class="oss-foot">
-  <p><a href="https://fen.my.id">fen.my.id</a></p>
-  <p class="oss-copy">&copy; 2026 Fenton Martin &middot; v26.0.1</p>
+  <p class="oss-title" data-id="Open source" data-en="Open source">Open source</p>
+  <p><span data-id="Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely." data-en="Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely.">Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely.</span> <a href="https://github.com/fentonmartin/open-layout-impose" target="_blank" rel="noopener" data-id="GitHub" data-en="GitHub">GitHub</a></p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.3</p>
 </footer>
+</div></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span></div>
 
 <script>
 (function () {
@@ -249,12 +321,12 @@ html.light .note{border-left-color:var(--dim)}
    Constants
    ====================================================================== */
 var PT = 72 / 25.4;
-var VERSION = '26.0.1';
+var VERSION = '26.0.3';
 var SCHEMA = 'impose-preset';
 // Accept the schema id of any earlier build too (same format, other prefix).
 function schemaOk(s) { return typeof s === 'string' && /impose-preset$/.test(s); }
 var LIM = { file: 100 * 1024 * 1024, preset: 256 * 1024, urlPreset: 65536, pages: 500, sheets: 500, px: 16000, presets: 50 };
-var KEY = { active: 'impose:v1:active', presets: 'impose:v1:presets', theme: 'fen-theme' };
+var KEY = { active: 'impose:v1:active', presets: 'impose:v1:presets', lang: 'tools-lang', theme: 'fen-theme' };
 var PAPER = { A4: [210, 297], A3: [297, 420], SRA3: [320, 450], F4: [215, 330], Letter: [215.9, 279.4] };
 var SIZE_NAMES = Object.keys(PAPER).concat(['Custom']);
 var LIBS = {
@@ -284,6 +356,7 @@ function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 function getPath(o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
 function setPath(o, p, v) { var ks = p.split('.'); var t = o; for (var i = 0; i < ks.length - 1; i++) { t = t[ks[i]]; } t[ks[ks.length - 1]] = v; }
+function lang() { return document.documentElement.lang === 'en' ? 'en' : 'id'; }
 function el(tag, attrs, kids) {
   var e = document.createElement(tag);
   Object.keys(attrs || {}).forEach(function (k) {
@@ -292,7 +365,42 @@ function el(tag, attrs, kids) {
   (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
   return e;
 }
-function bi(node, en) { node.textContent = en; return node; }
+function bi(node, id, en) { node.setAttribute('data-id', id); node.setAttribute('data-en', en); node.textContent = lang() === 'en' ? en : id; return node; }
+
+/* ---------- disclaimer gate, consent line and data reset ---------- */
+var ACK_KEY = 'impose:ack:v1';
+function consentText() {
+  return bi(el('span'), 'Dengan memakai alat ini, Anda menyetujui disclaimer: pengaturan dan preset hanya tersimpan di browser ini.', 'By using this tool you agree to the disclaimer: settings and presets are kept in this browser only.');
+}
+function disclaimerLink() {
+  return bi(el('a', { href: '#', id: 'disclaimer-link' }), 'Lihat Disclaimer', 'View Disclaimer');
+}
+function showGate() { $('#gate').hidden = false; $('#app-main').hidden = true; }
+function showAppMain() { $('#gate').hidden = true; $('#app-main').hidden = false; }
+function initGate() {
+  if (ls('get', ACK_KEY) === 'yes') showAppMain(); else showGate();
+  $('#ack').addEventListener('change', function () { $('#ack-btn').disabled = !$('#ack').checked; });
+  $('#ack-btn').addEventListener('click', function () { ls('set', ACK_KEY, 'yes'); showAppMain(); schedule(); });
+  // Transparency: the consent line can open the disclaimer again at any time.
+  $('#disclaimer-link').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (ls('get', ACK_KEY) === 'yes') { $('#ack').checked = true; $('#ack-btn').disabled = false; }
+    showGate();
+    $('#gate').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+}
+function wipeData() {
+  if (!confirm(t('wipeQ'))) return;
+  ls('del', KEY.active);
+  ls('del', KEY.presets);
+  state.cfg = normalizePreset({});
+  refreshPresetList();
+  writeForm();
+  updateNames();
+  updateReadout();
+  schedule();
+  toast(t('wiped'));
+}
 function ls(op, k, v) { try { if (op === 'get') return localStorage.getItem(k); if (op === 'set') localStorage.setItem(k, v); if (op === 'del') localStorage.removeItem(k); } catch (e) { return null; } return null; }
 function safeName(s) { return String(s).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'impose'; }
 function pdfText(s) { return String(s).replace(/[^\x20-\x7E\xA0-\xFF]/g, '?'); }
@@ -300,48 +408,50 @@ function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) /
 function round2(v) { return Math.round(v * 100) / 100; }
 
 var MSG = {
-  libLoading: 'Loading PDF libraries…',
-  libFail: 'PDF libraries could not be loaded (CDN and local copy failed). Export is unavailable.',
-  previewFail: 'PDF preview (pdf.js) is unavailable; export still works.',
-  fileBig: 'File is too large (max 100 MB).',
-  fileType: 'Unsupported file type. Use PDF, PNG or JPG.',
-  filePages: 'PDF has too many pages (max 500).',
-  fileRead: 'Cannot read file: ',
-  fileEnc: 'Encrypted / password-protected PDFs are not supported.',
-  imgBig: 'Image dimensions are too large.',
-  loaded: 'Loaded: ',
-  pages: ' page(s)',
-  none: 'No file yet',
-  sample: 'Sample namecard loaded (2 pages: front/back).',
-  needFront: 'Load front artwork or click “Load sample namecard”.',
-  needBack: 'Side B needs back artwork (a back file or a 2-page PDF).',
-  building: 'Building PDF…',
-  exported: 'PDF created: ',
-  exportFail: 'PDF build failed: ',
-  frontOnly: 'No back artwork: the combined PDF contains Side A only.',
-  presetBad: 'Invalid preset: ',
-  presetLoaded: 'Preset loaded: ',
-  presetSaved: 'Preset saved: ',
-  presetDeleted: 'Preset deleted: ',
-  presetLimit: 'Too many saved presets (max 50).',
-  presetBig: 'Preset file is too large (max 256 KB).',
-  presetJson: 'File is not valid JSON: ',
-  urlLoaded: 'Preset loaded from link: ',
-  urlBad: 'The preset in the link is invalid: ',
-  linkCopied: 'Preset link copied.',
-  linkShown: 'Copy the link from the prompt.',
-  fit: 'Auto-Fit: ',
-  applied: 'Back offset updated: X %x mm, Y %y mm (round %r).',
-  warnFit: 'Grid exceeds the printable area: outer cards are cut off.',
-  warnGutter: 'Gutter < 2× bleed: bleed is shared at the gutter centre.',
-  warnInset: 'Calibration marks < 3.5 mm from the edge may be clipped in bordered mode.',
-  warnTrimArt: 'Trim-size artwork: the bleed area is left blank.',
-  warnExif: 'JPEG EXIF orientation was applied (file re-encoded).',
-  sheets: 'sheet(s)',
-  cards: 'cards/sheet',
-  storageOff: 'Local storage is unavailable; presets will not persist.'
+  libLoading: { id: 'Memuat pustaka PDF…', en: 'Loading PDF libraries…' },
+  libFail: { id: 'Pustaka PDF tidak dapat dimuat. Ekspor tidak tersedia.', en: 'PDF libraries could not be loaded. Export is unavailable.' },
+  previewFail: { id: 'Pratinjau PDF (pdf.js) tidak tersedia; ekspor tetap berfungsi.', en: 'PDF preview (pdf.js) is unavailable; export still works.' },
+  fileBig: { id: 'File terlalu besar (maks 100 MB).', en: 'File is too large (max 100 MB).' },
+  fileType: { id: 'Jenis file tidak didukung. Gunakan PDF, PNG, atau JPG.', en: 'Unsupported file type. Use PDF, PNG or JPG.' },
+  filePages: { id: 'PDF punya terlalu banyak halaman (maks 500).', en: 'PDF has too many pages (max 500).' },
+  fileRead: { id: 'File tidak dapat dibaca: ', en: 'Cannot read file: ' },
+  fileEnc: { id: 'PDF terenkripsi / berpassword tidak didukung.', en: 'Encrypted / password-protected PDFs are not supported.' },
+  imgBig: { id: 'Dimensi gambar terlalu besar.', en: 'Image dimensions are too large.' },
+  loaded: { id: 'Dimuat: ', en: 'Loaded: ' },
+  pages: { id: ' hlm', en: ' page(s)' },
+  none: { id: 'Belum ada file', en: 'No file yet' },
+  sample: { id: 'Contoh kartu nama dimuat (2 halaman: depan/belakang).', en: 'Sample namecard loaded (2 pages: front/back).' },
+  needFront: { id: 'Muat desain depan atau klik “Muat contoh kartu nama”.', en: 'Load front artwork or click “Load sample namecard”.' },
+  needBack: { id: 'Sisi B butuh desain belakang (file belakang atau PDF 2 halaman).', en: 'Side B needs back artwork (a back file or a 2-page PDF).' },
+  building: { id: 'Membuat PDF…', en: 'Building PDF…' },
+  exported: { id: 'PDF dibuat: ', en: 'PDF created: ' },
+  exportFail: { id: 'Gagal membuat PDF: ', en: 'PDF build failed: ' },
+  frontOnly: { id: 'Tidak ada desain belakang: PDF gabungan hanya berisi Sisi A.', en: 'No back artwork: the combined PDF contains Side A only.' },
+  presetBad: { id: 'Preset tidak valid: ', en: 'Invalid preset: ' },
+  presetLoaded: { id: 'Preset dimuat: ', en: 'Preset loaded: ' },
+  presetSaved: { id: 'Preset disimpan: ', en: 'Preset saved: ' },
+  presetDeleted: { id: 'Preset dihapus: ', en: 'Preset deleted: ' },
+  presetLimit: { id: 'Terlalu banyak preset tersimpan (maks 50).', en: 'Too many saved presets (max 50).' },
+  presetBig: { id: 'File preset terlalu besar (maks 256 KB).', en: 'Preset file is too large (max 256 KB).' },
+  presetJson: { id: 'File bukan JSON yang valid: ', en: 'File is not valid JSON: ' },
+  urlLoaded: { id: 'Preset dimuat dari tautan: ', en: 'Preset loaded from link: ' },
+  urlBad: { id: 'Preset pada tautan tidak valid: ', en: 'The preset in the link is invalid: ' },
+  linkCopied: { id: 'Tautan Hermes disalin.', en: 'Hermes link copied.' },
+  linkShown: { id: 'Salin tautan dari kotak yang muncul.', en: 'Copy the link from the prompt.' },
+  fit: { id: 'Auto-Fit: ', en: 'Auto-Fit: ' },
+  applied: { id: 'Offset belakang diperbarui: X %x mm, Y %y mm (ronde %r).', en: 'Back offset updated: X %x mm, Y %y mm (round %r).' },
+  warnFit: { id: 'Grid melebihi area cetak: kartu terluar terpotong.', en: 'Grid exceeds the printable area: outer cards are cut off.' },
+  warnGutter: { id: 'Gutter < 2× bleed: bleed berbagi di tengah gutter.', en: 'Gutter < 2× bleed: bleed is shared at the gutter centre.' },
+  warnInset: { id: 'Tanda kalibrasi < 3,5 mm dari tepi bisa terpotong pada mode bordered.', en: 'Calibration marks < 3.5 mm from the edge may be clipped in bordered mode.' },
+  warnTrimArt: { id: 'Desain seukuran trim: area bleed dibiarkan kosong.', en: 'Trim-size artwork: the bleed area is left blank.' },
+  warnExif: { id: 'Orientasi EXIF JPG diterapkan ulang (file di-encode ulang).', en: 'JPEG EXIF orientation was applied (file re-encoded).' },
+  sheets: { id: 'lembar', en: 'sheet(s)' },
+  cards: { id: 'kartu/lembar', en: 'cards/sheet' },
+  storageOff: { id: 'Penyimpanan lokal tidak tersedia; preset tidak akan tersimpan.', en: 'Local storage is unavailable; presets will not persist.' },
+  wipeQ: { id: 'Hapus semua preset dan pengaturan di perangkat ini?', en: 'Delete every preset and setting on this device?' },
+  wiped: { id: 'Data di perangkat ini dihapus.', en: 'Data on this device was deleted.' }
 };
-function t(k) { return MSG[k]; }
+function t(k) { return MSG[k][lang()]; }
 
 var toastTimer;
 function toast(msg, ms) {
@@ -351,7 +461,7 @@ function toast(msg, ms) {
 function setStatus(msg, kind) { var s = $('#status'); s.textContent = msg || ''; s.className = 'status' + (kind ? ' ' + kind : ''); }
 
 /* ======================================================================
-   Preset schema (validation rules)
+   Preset schema (identical rules to impose.py)
    ====================================================================== */
 function PresetError(msg) { this.message = msg; this.name = 'PresetError'; }
 PresetError.prototype = Object.create(Error.prototype);
@@ -562,16 +672,16 @@ function calLabels(cfg, isB) {
 }
 
 /* ======================================================================
-   Library loading (CDN + SRI, local fallback with the same hash)
+   Library loading (local vendor/ copies, checked with SRI)
    ====================================================================== */
 var libs = { pdflib: false, pdfjs: false, workerUrl: null };
-function loadScript(url, sri, useCors) {
+function loadScript(url, sri) {
   return new Promise(function (res, rej) {
     var s = document.createElement('script');
     s.src = url; s.async = true; s.referrerPolicy = 'no-referrer';
     if (sri) { s.integrity = sri; s.crossOrigin = 'anonymous'; }
     s.onload = function () { res(); }; s.onerror = function () { s.remove(); rej(new Error('load failed: ' + url)); };
-    document.head.appendChild(s); void useCors;
+    document.head.appendChild(s);
   });
 }
 function loadLib(def) {
@@ -821,12 +931,12 @@ async function makeSamplePdf() {
   f.drawText('Fenton Martin', { x: X(14), y: Y(22), size: 20, font: HB, color: white });
   f.drawText('Personal tools', { x: X(14), y: Y(29), size: 8, font: H, color: gold });
   f.drawLine({ start: { x: X(14), y: Y(34) }, end: { x: X(40), y: Y(34) }, thickness: 0.6, color: gold });
-  f.drawText('Full name', { x: X(14), y: Y(41), size: 10, font: HB, color: white });
-  f.drawText('Position', { x: X(14), y: Y(46), size: 7, font: H, color: grey });
+  f.drawText('Nama Lengkap', { x: X(14), y: Y(41), size: 10, font: HB, color: white });
+  f.drawText('Jabatan / Position', { x: X(14), y: Y(46), size: 7, font: H, color: grey });
   f.drawText('lab.fen.my.id', { x: X(14), y: Y(51), size: 6.5, font: H, color: grey });
   var b = doc.addPage([W, Hp]);
   b.drawRectangle({ x: 0, y: 0, width: W, height: Hp, color: gold });
-  b.drawText('Made with', { x: X(8), y: Y(14), size: 9, font: HB, color: ink });
+  b.drawText('Dibuat dengan', { x: X(8), y: Y(14), size: 9, font: HB, color: ink });
   b.drawText('Impose.', { x: X(8), y: Y(19), size: 8, font: H, color: ink });
   var mod = 1.5, ox = 58, oy = 12, n = 21;
   b.drawRectangle({ x: X(ox - 2), y: Y(oy + n * mod + 2), width: X(n * mod + 4), height: X(n * mod + 4), color: white });
@@ -920,8 +1030,11 @@ function render() {
   raf = 0;
   var cfg = state.cfg, S = sheetSize(cfg), W = S[0], H = S[1], cells = buildCells(cfg), ds = designs(), ns = sheetCount(cfg, ds);
   if (state.sheet >= ns) state.sheet = ns - 1; if (state.sheet < 0) state.sheet = 0;
-  var stage = $('.stage'), availW = Math.max(240, stage.clientWidth - (window.innerWidth < 560 ? 20 : 36));
-  var maxH = Math.max(380, window.innerHeight * 0.78), scale = Math.min(availW / W, maxH / H);
+  var stage = $('.stage'), fs = previewOpen(), overlay = stage.classList.contains('stage-overlay');
+  var availW = Math.max(240, stage.clientWidth - (fs ? 24 : window.innerWidth < 560 ? 20 : 36));
+  // overlay keeps the zoom bar in the flow, so leave room for it; in real full screen the bar floats
+  var maxH = Math.max(320, fs ? window.innerHeight - 70 : window.innerHeight * 0.78);
+  var scale = Math.min(availW / W, maxH / H) * (fs ? zoom : 1);
   var dpr = Math.min(2.5, window.devicePixelRatio || 1), pxPerMm = scale * dpr;
   cvs.width = Math.max(1, Math.round(W * pxPerMm)); cvs.height = Math.max(1, Math.round(H * pxPerMm));
   cvs.style.width = Math.round(W * scale) + 'px'; cvs.style.height = Math.round(H * scale) + 'px';
@@ -951,44 +1064,122 @@ function render() {
 }
 function schedule() { if (!raf) raf = requestAnimationFrame(render); }
 
+/* ---------- full screen preview with zoom ----------
+   Uses the Fullscreen API; if the browser refuses it (for example inside an iframe), the stage
+   becomes a fixed overlay instead, so the zoom always works. */
+var zoom = 1, fsHome = null;
+function stageEl() { return $('.stage'); }
+function previewOpen() {
+  var el = document.fullscreenElement || document.webkitFullscreenElement;
+  return el === stageEl() || stageEl().classList.contains('stage-overlay');
+}
+function syncPreview() {
+  var bar = $('#zoom-bar');
+  if (bar) bar.hidden = !previewOpen();
+  setZoom(1, true);
+  schedule();
+}
+function openPreview() {
+  var stage = stageEl();
+  var req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+  function fallback() {
+    if (previewOpen()) return;
+    // move the stage out of the card first: its backdrop-filter would capture a fixed bar
+    fsHome = { parent: stage.parentNode, next: stage.nextSibling };
+    document.body.appendChild(stage);
+    stage.classList.add('stage-overlay');
+    syncPreview();
+  }
+  if (!req) return fallback();
+  try {
+    var p = req.call(stage);
+    if (p && p.catch) p.catch(fallback);
+  } catch (e) {
+    fallback();
+  }
+}
+function closePreview() {
+  var stage = stageEl();
+  if (stage.classList.contains('stage-overlay')) {
+    stage.classList.remove('stage-overlay');
+    if (fsHome) {
+      fsHome.parent.insertBefore(stage, fsHome.next);
+      fsHome = null;
+    }
+    syncPreview();
+    return;
+  }
+  var exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit) exit.call(document);
+}
+function setZoom(z, silent) {
+  zoom = Math.max(0.5, Math.min(8, z));
+  var v = $('#zoom-val'); if (v) v.textContent = Math.round(zoom * 100) + '%';
+  if (!silent) schedule();
+}
+function initZoom() {
+  var stage = stageEl(), btn = $('#cv-full');
+  if (!stage || !btn) return;
+  btn.addEventListener('click', openPreview);
+  document.addEventListener('fullscreenchange', syncPreview);
+  document.addEventListener('webkitfullscreenchange', syncPreview);
+  $('#zoom-in').addEventListener('click', function () { setZoom(zoom * 1.25); });
+  $('#zoom-out').addEventListener('click', function () { setZoom(zoom / 1.25); });
+  $('#zoom-fit').addEventListener('click', function () { setZoom(1); });
+  $('#zoom-close').addEventListener('click', closePreview);
+  // Ctrl+wheel and the +/-/0 keys zoom while the preview is open; plain wheel scrolls.
+  stage.addEventListener('wheel', function (e) {
+    if (!previewOpen() || !e.ctrlKey) return;
+    e.preventDefault();
+    setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+  document.addEventListener('keydown', function (e) {
+    if (!previewOpen()) return;
+    if (e.key === 'Escape') closePreview();
+    else if (e.key === '+' || e.key === '=') setZoom(zoom * 1.25);
+    else if (e.key === '-') setZoom(zoom / 1.25);
+    else if (e.key === '0') setZoom(1);
+  });
+}
+
 /* ======================================================================
    Controls (generated from a declarative table, bilingual)
    ====================================================================== */
 var FIELDS = [
-  { id: 'sheet', title: 'Sheet', tag: 'A4', open: true, items: [
-    { k: 'sheet.size', t: 'sel', l: 'Size', o: SIZE_NAMES.map(function (s) { return [s, s]; }) },
-    { k: 'sheet.orientation', t: 'sel', l: 'Orientation', o: [['portrait', 'Portrait'], ['landscape', 'Landscape']] },
-    { k: 'sheet.width_mm', t: 'num', l: 'Custom width', u: 'mm', step: 0.1, only: 'custom' },
-    { k: 'sheet.height_mm', t: 'num', l: 'Custom height', u: 'mm', step: 0.1, only: 'custom' },
-    { k: 'margins.borderless', t: 'bool', l: 'Borderless A4 (0 mm margin)', full: true },
-    { k: 'margins.margin_mm', t: 'num', l: 'Safe margin', u: 'mm', step: 0.5 },
-    { note: 'Canon G2730 borderless expands the image past the paper edge (overscan); ~2–3 mm of the edge can be lost. Bordered uses the margin above.' }
+  { id: 'sheet', title: ['Kertas', 'Sheet'], tag: 'A4', open: true, items: [
+    { k: 'sheet.size', t: 'sel', l: ['Ukuran', 'Size'], o: SIZE_NAMES.map(function (s) { return [s, s]; }) },
+    { k: 'sheet.orientation', t: 'sel', l: ['Orientasi', 'Orientation'], o: [['portrait', 'Portrait'], ['landscape', 'Landscape']] },
+    { k: 'sheet.width_mm', t: 'num', l: ['Lebar custom', 'Custom width'], u: 'mm', step: 0.1, only: 'custom' },
+    { k: 'sheet.height_mm', t: 'num', l: ['Tinggi custom', 'Custom height'], u: 'mm', step: 0.1, only: 'custom' },
+    { k: 'margins.borderless', t: 'bool', l: ['Borderless A4 (margin 0 mm)', 'Borderless A4 (0 mm margin)'], full: true },
+    { k: 'margins.margin_mm', t: 'num', l: ['Margin aman', 'Safe margin'], u: 'mm', step: 0.5 },
+    { note: ['Canon G2730 borderless memperbesar gambar melewati tepi kertas (overscan); ±2–3 mm tepi bisa hilang. Bordered memakai margin di atas.', 'Canon G2730 borderless expands the image past the paper edge (overscan); ~2–3 mm of the edge can be lost. Bordered uses the margin above.'] }
   ] },
-  { id: 'card', title: 'Card & grid', tag: '90×55', open: true, items: [
-    { k: 'card.width_mm', t: 'num', l: 'Card width', u: 'mm', step: 0.1 },
-    { k: 'card.height_mm', t: 'num', l: 'Card height', u: 'mm', step: 0.1 },
-    { k: 'card.bleed_mm', t: 'num', l: 'Bleed', u: 'mm', step: 0.1 },
-    { k: 'art.mode', t: 'sel', l: 'Artwork size', o: [['auto', 'Auto'], ['bleed', 'Trim + bleed'], ['trim', 'Trim only'], ['cover', 'Cover (crop)']] },
-    { k: 'grid.cols', t: 'num', l: 'Columns', step: 1 },
-    { k: 'grid.rows', t: 'num', l: 'Rows', step: 1 },
-    { k: 'grid.gutter_x_mm', t: 'num', l: 'Horizontal gutter', u: 'mm', step: 0.1 },
-    { k: 'grid.gutter_y_mm', t: 'num', l: 'Vertical gutter', u: 'mm', step: 0.1 },
-    { k: 'grid.offset_x_mm', t: 'num', l: 'Grid shift X', u: 'mm', step: 0.1 },
-    { k: 'grid.offset_y_mm', t: 'num', l: 'Grid shift Y', u: 'mm', step: 0.1 },
+  { id: 'card', title: ['Kartu & Grid', 'Card & Grid'], tag: '90×55', open: true, items: [
+    { k: 'card.width_mm', t: 'num', l: ['Lebar kartu', 'Card width'], u: 'mm', step: 0.1 },
+    { k: 'card.height_mm', t: 'num', l: ['Tinggi kartu', 'Card height'], u: 'mm', step: 0.1 },
+    { k: 'card.bleed_mm', t: 'num', l: ['Bleed', 'Bleed'], u: 'mm', step: 0.1 },
+    { k: 'art.mode', t: 'sel', l: ['Ukuran desain', 'Artwork size'], o: [['auto', 'Auto'], ['bleed', 'Trim + bleed'], ['trim', 'Trim only'], ['cover', 'Cover (crop)']] },
+    { k: 'grid.cols', t: 'num', l: ['Kolom', 'Columns'], step: 1 },
+    { k: 'grid.rows', t: 'num', l: ['Baris', 'Rows'], step: 1 },
+    { k: 'grid.gutter_x_mm', t: 'num', l: ['Gutter horizontal', 'Horizontal gutter'], u: 'mm', step: 0.1 },
+    { k: 'grid.gutter_y_mm', t: 'num', l: ['Gutter vertikal', 'Vertical gutter'], u: 'mm', step: 0.1 },
+    { k: 'grid.offset_x_mm', t: 'num', l: ['Geser grid X', 'Grid shift X'], u: 'mm', step: 0.1 },
+    { k: 'grid.offset_y_mm', t: 'num', l: ['Geser grid Y', 'Grid shift Y'], u: 'mm', step: 0.1 },
     { btn: 'autofit' }
   ] },
-  { id: 'duplex', title: 'Double-sided (manual duplex)', tag: 'A→B', open: true, items: [
-    { k: 'duplex.flip', t: 'sel', l: 'Flip mode', o: [['long', 'Long-edge (col → cols−1−col)'], ['short', 'Short-edge (row → rows−1−row)']], full: true },
-    { k: 'duplex.rotate_back_180', t: 'bool', l: 'Rotate back 180°', full: true },
-    { k: 'duplex.back_offset_x_mm', t: 'num', l: 'Back X offset', u: 'mm', step: 0.05 },
-    { k: 'duplex.back_offset_y_mm', t: 'num', l: 'Back Y offset', u: 'mm', step: 0.05 },
-    { note: 'The offset applies to the back page as printed (+X right, +Y down). Use the Calibration panel to compute it.' }
+  { id: 'duplex', title: ['Bolak-balik (Duplex Manual)', 'Double-sided (Manual Duplex)'], tag: 'A→B', open: true, items: [
+    { k: 'duplex.flip', t: 'sel', l: ['Mode flip', 'Flip mode'], o: [['long', 'Long-edge (col → cols−1−col)'], ['short', 'Short-edge (row → rows−1−row)']], full: true },
+    { k: 'duplex.rotate_back_180', t: 'bool', l: ['Putar belakang 180°', 'Rotate back 180°'], full: true },
+    { k: 'duplex.back_offset_x_mm', t: 'num', l: ['Offset X belakang', 'Back X offset'], u: 'mm', step: 0.05 },
+    { k: 'duplex.back_offset_y_mm', t: 'num', l: ['Offset Y belakang', 'Back Y offset'], u: 'mm', step: 0.05 },
+    { note: ['Offset berlaku pada halaman belakang saat dicetak (+X kanan, +Y bawah). Gunakan panel Kalibrasi untuk menghitungnya.', 'The offset applies to the back page as printed (+X right, +Y down). Use the Calibration panel to compute it.'] }
   ] },
-  { id: 'marks', title: 'Print marks', tag: 'crop', items: [
-    { k: 'marks.crop_marks', t: 'bool', l: 'Crop marks', full: true },
-    { k: 'marks.crop_length_mm', t: 'num', l: 'Crop mark length', u: 'mm', step: 0.5 },
-    { k: 'marks.calibration_marks', t: 'bool', l: 'Calibration marks on job', full: true },
-    { k: 'marks.inset_mm', t: 'num', l: 'Mark inset from edge', u: 'mm', step: 0.5 }
+  { id: 'marks', title: ['Tanda Cetak', 'Print Marks'], tag: 'crop', items: [
+    { k: 'marks.crop_marks', t: 'bool', l: ['Tanda potong (crop marks)', 'Crop marks'], full: true },
+    { k: 'marks.crop_length_mm', t: 'num', l: ['Panjang tanda potong', 'Crop mark length'], u: 'mm', step: 0.5 },
+    { k: 'marks.calibration_marks', t: 'bool', l: ['Tanda kalibrasi di hasil cetak', 'Calibration marks on job'], full: true },
+    { k: 'marks.inset_mm', t: 'num', l: ['Jarak tanda dari tepi', 'Mark inset from edge'], u: 'mm', step: 0.5 }
   ] }
 ];
 
@@ -996,10 +1187,10 @@ function buildField(f) {
   var wrap = el('div', { class: 'fld' + (f.full || f.t === 'bool' ? ' full' : ''), 'data-only': f.only || '' });
   var id = 'f-' + f.k.replace(/\./g, '-'), inp;
   if (f.t === 'bool') {
-    var lab = el('label', { class: 'chk' }), cb = el('input', { type: 'checkbox', id: id, 'data-k': f.k }), sp = el('span'); bi(sp, f.l);
+    var lab = el('label', { class: 'chk' }), cb = el('input', { type: 'checkbox', id: id, 'data-k': f.k }), sp = el('span'); bi(sp, f.l[0], f.l[1]);
     lab.appendChild(cb); lab.appendChild(sp); wrap.appendChild(lab); return wrap;
   }
-  var lb = el('label', { for: id }); bi(lb, f.l); wrap.appendChild(lb);
+  var lb = el('label', { for: id }); bi(lb, f.l[0], f.l[1]); wrap.appendChild(lb);
   if (f.t === 'sel') {
     inp = el('select', { id: id, 'data-k': f.k });
     f.o.forEach(function (op) { inp.appendChild(el('option', { value: op[0], text: op[1] })); });
@@ -1016,11 +1207,11 @@ function buildField(f) {
 }
 function panel(id, title, tag, open, bodyKids) {
   var d = el('details', { class: 'panel', id: 'p-' + id }); if (open) d.open = true;
-  var s = el('summary'), sp = el('span'); bi(sp, title); s.appendChild(sp); s.appendChild(el('span', { class: 'tag', text: tag || '' }));
+  var s = el('summary'), sp = el('span'); bi(sp, title[0], title[1]); s.appendChild(sp); s.appendChild(el('span', { class: 'tag', text: tag || '' }));
   d.appendChild(s); d.appendChild(el('div', { class: 'pb' }, bodyKids)); return d;
 }
-function noteEl(n) { var p = el('p', { class: 'note' }); bi(p, n); return p; }
-function button(cls, id, l, handler) { var b = el('button', { class: 'btn ' + cls, type: 'button', id: id }), sp = el('span'); bi(sp, l); b.appendChild(sp); b.addEventListener('click', handler); return b; }
+function noteEl(n) { var p = el('p', { class: 'note' }); bi(p, n[0], n[1]); return p; }
+function button(cls, id, l, handler) { var b = el('button', { class: 'btn ' + cls, type: 'button', id: id }), sp = el('span'); bi(sp, l[0], l[1]); b.appendChild(sp); b.addEventListener('click', handler); return b; }
 
 function buildControls() {
   var root = $('#controls'), g;
@@ -1028,9 +1219,9 @@ function buildControls() {
   var drop = function (which) {
     var inp = el('input', { type: 'file', class: 'file-in', id: 'file-' + which, accept: '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg' });
     var nm = el('div', { class: 'nm', id: 'nm-' + which }), box = el('div', { class: 'drop', id: 'drop-' + which });
-    var lbl = el('div', { class: 'lbl' }); bi(lbl, which === 'front' ? 'Front artwork (PDF / PNG / JPG)' : 'Back artwork (optional)');
-    var pick = button('btn-ghost btn-sm', 'pick-' + which, 'Choose file', function () { inp.click(); });
-    var clr = button('btn-ghost btn-sm', 'clr-' + which, 'Clear', function () { state[which] = null; updateNames(); schedule(); });
+    var lbl = el('div', { class: 'lbl' }); bi(lbl, which === 'front' ? 'Desain depan (PDF / PNG / JPG)' : 'Desain belakang (opsional)', which === 'front' ? 'Front artwork (PDF / PNG / JPG)' : 'Back artwork (optional)');
+    var pick = button('btn-primary btn-sm', 'pick-' + which, ['Pilih File', 'Choose File'], function () { inp.click(); });
+    var clr = button('btn-ghost btn-sm', 'clr-' + which, ['Hapus', 'Clear'], function () { state[which] = null; updateNames(); schedule(); });
     box.appendChild(lbl); box.appendChild(nm); box.appendChild(el('div', { class: 'row' }, [pick, clr])); box.appendChild(inp);
     inp.addEventListener('change', function () { if (inp.files && inp.files[0]) loadFile(which, inp.files[0]); inp.value = ''; });
     ['dragenter', 'dragover'].forEach(function (ev) { box.addEventListener(ev, function (e) { e.preventDefault(); box.classList.add('over'); }); });
@@ -1038,17 +1229,17 @@ function buildControls() {
     box.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(which, f); });
     return box;
   };
-  var sampleBtn = button('btn-primary', 'btn-sample', 'Load sample namecard', loadSample);
-  root.appendChild(panel('input', 'Artwork', 'PDF · PNG · JPG', true, [
+  var sampleBtn = button('btn-ghost btn-sm', 'btn-sample', ['Muat Contoh Kartu Nama', 'Load Sample Namecard'], loadSample);
+  root.appendChild(panel('input', ['Desain', 'Artwork'], 'PDF · PNG · JPG', true, [
     drop('front'), drop('back'), sampleBtn,
-    noteEl('2-page PDF = front + back. Multi-page PDF = one card per page. Vector PDFs are never rasterised.')
+    noteEl(['PDF 2 halaman = depan + belakang. PDF banyak halaman = satu kartu per halaman. PDF vektor tidak di-rasterisasi.', '2-page PDF = front + back. Multi-page PDF = one card per page. Vector PDFs are never rasterised.'])
   ]));
   FIELDS.forEach(function (sec) {
     var kids = [], grid = el('div', { class: 'grid2' });
     sec.items.forEach(function (it) {
       if (it.note) { grid.appendChild(el('div', { class: 'fld full' }, [noteEl(it.note)])); }
       else if (it.btn === 'autofit') {
-        var b = button('btn-ghost', 'btn-autofit', 'Auto-Fit Max', function () {
+        var b = button('btn-ghost btn-sm', 'btn-autofit', ['Auto-Fit Max', 'Auto-Fit Max'], function () {
           var next = autoFit(state.cfg); applyCfg(next); toast(t('fit') + next.grid.cols + ' × ' + next.grid.rows + ' = ' + (next.grid.cols * next.grid.rows));
         });
         grid.appendChild(el('div', { class: 'fld full' }, [b]));
@@ -1061,13 +1252,13 @@ function buildControls() {
   /* calibration panel */
   var cal = el('div', { class: 'grid2' });
   [
-    { k: 'calibration.pass_label', t: 'text', l: 'Pass label', max: 40 },
-    { k: 'calibration.calibration_round', t: 'num', l: 'Calibration round', step: 1 },
-    { k: 'calibration.side_a_color', t: 'color', l: 'Side A colour (dots)' },
-    { k: 'calibration.side_b_color', t: 'color', l: 'Side B colour' },
-    { k: 'calibration.side_b_shape', t: 'sel', l: 'Side B marker shape', o: [['ring', 'Ring ○'], ['dot', 'Dot ●'], ['tick', 'X ✕']], full: true }
+    { k: 'calibration.pass_label', t: 'text', l: ['Label pass', 'Pass label'], max: 40 },
+    { k: 'calibration.calibration_round', t: 'num', l: ['Ronde kalibrasi', 'Calibration round'], step: 1 },
+    { k: 'calibration.side_a_color', t: 'color', l: ['Warna Sisi A (titik)', 'Side A colour (dots)'] },
+    { k: 'calibration.side_b_color', t: 'color', l: ['Warna Sisi B', 'Side B colour'] },
+    { k: 'calibration.side_b_shape', t: 'sel', l: ['Bentuk penanda Sisi B', 'Side B marker shape'], o: [['ring', 'Ring ○'], ['dot', 'Dot ●'], ['tick', 'X ✕']], full: true }
   ].forEach(function (f) { cal.appendChild(buildField(f)); });
-  var sw = el('div', { class: 'fld full' }), swl = el('div', { class: 'lbl' }); bi(swl, 'Quick Side B colour');
+  var sw = el('div', { class: 'fld full' }), swl = el('div', { class: 'lbl' }); bi(swl, 'Warna cepat Sisi B', 'Quick Side B colour');
   var sws = el('div', { class: 'swatches' });
   [['#F97316', 'Orange'], ['#EAB308', 'Yellow']].forEach(function (c) {
     var b = el('button', { class: 'sw', type: 'button', 'aria-label': c[1], style: 'background:' + c[0] });
@@ -1077,37 +1268,40 @@ function buildControls() {
   sw.appendChild(swl); sw.appendChild(sws); cal.appendChild(sw);
   var obs = el('div', { class: 'grid2' });
   [
-    { k: 'calibration.observed_dx_mm', t: 'num', l: 'Observed X error', u: 'mm', step: 0.05 },
-    { k: 'calibration.observed_dy_mm', t: 'num', l: 'Observed Y error', u: 'mm', step: 0.05 }
+    { k: 'calibration.observed_dx_mm', t: 'num', l: ['Selisih X teramati', 'Observed X error'], u: 'mm', step: 0.05 },
+    { k: 'calibration.observed_dy_mm', t: 'num', l: ['Selisih Y teramati', 'Observed Y error'], u: 'mm', step: 0.05 }
   ].forEach(function (f) { obs.appendChild(buildField(f)); });
   var readout = el('div', { class: 'readout', id: 'cal-readout', 'aria-live': 'polite' });
-  var applyBtn = button('btn-primary', 'btn-apply', 'Compute & apply', applyObservation);
-  var resetBtn = button('btn-ghost', 'btn-reset-off', 'Reset offsets', function () {
+  var applyBtn = button('btn-primary btn-sm', 'btn-apply', ['Hitung & Terapkan', 'Compute & Apply'], applyObservation);
+  var resetBtn = button('btn-ghost btn-sm', 'btn-reset-off', ['Reset Offset', 'Reset Offsets'], function () {
     var n = clone(state.cfg); n.duplex.back_offset_x_mm = 0; n.duplex.back_offset_y_mm = 0; n.calibration.observed_dx_mm = 0; n.calibration.observed_dy_mm = 0; n.calibration.calibration_round = 0; n.calibration.pass_label = 'initial'; applyCfg(n);
   });
-  root.appendChild(panel('cal', 'Calibration', 'A ↔ B', false, [
-    noteEl('Hold the sheet to the light with Side A (blue) facing you, upright. Error = where the B mark sits relative to its A mark: +X = B is right, −X = left; +Y = B is below, −Y = above.'),
+  root.appendChild(panel('cal', ['Kalibrasi', 'Calibration'], 'A ↔ B', false, [
+    noteEl(['Tahan lembar ke cahaya, Sisi A (biru) menghadap Anda, tegak. Selisih = posisi tanda B relatif terhadap tanda A: +X = B di kanan, −X = kiri; +Y = B di bawah, −Y = atas.', 'Hold the sheet to the light with Side A (blue) facing you, upright. Error = where the B mark sits relative to its A mark: +X = B is right, −X = left; +Y = B is below, −Y = above.']),
     cal, obs, readout, el('div', { class: 'row' }, [applyBtn, resetBtn])
   ]));
 
   /* preset panel */
   var sel = el('select', { id: 'preset-sel', 'aria-label': 'Preset' });
-  var nameF = buildField({ k: 'name', t: 'text', l: 'Preset name', max: 80, full: true });
+  var nameF = buildField({ k: 'name', t: 'text', l: ['Nama preset', 'Preset name'], max: 80, full: true });
   var fileIn = el('input', { type: 'file', class: 'file-in', id: 'preset-file', accept: '.json,application/json' });
   fileIn.addEventListener('change', function () { if (fileIn.files && fileIn.files[0]) uploadPreset(fileIn.files[0]); fileIn.value = ''; });
-  root.appendChild(panel('preset', 'Presets', '.json', true, [
+  root.appendChild(panel('preset', ['Preset', 'Presets'], '', true, [
     el('div', { class: 'fld' }, [sel]), nameF,
     el('div', { class: 'row' }, [
-      button('btn-ghost btn-sm', 'pr-load', 'Load', loadSelectedPreset),
-      button('btn-ghost btn-sm', 'pr-save', 'Save', savePreset),
-      button('btn-ghost btn-sm', 'pr-del', 'Delete', deletePreset)
+      button('btn-ghost btn-sm', 'pr-load', ['Muat', 'Load'], loadSelectedPreset),
+      button('btn-ghost btn-sm', 'pr-save', ['Simpan', 'Save'], savePreset),
+      button('btn-ghost btn-sm', 'pr-del', ['Hapus', 'Delete'], deletePreset)
     ]),
     el('div', { class: 'row' }, [
-      button('btn-primary btn-sm', 'pr-dl', 'Download Preset (.json)', downloadPreset),
-      button('btn-ghost btn-sm', 'pr-ul', 'Upload Preset (.json)', function () { fileIn.click(); }),
-      button('btn-ghost btn-sm', 'pr-link', 'Copy preset link', copyLink)
+      button('btn-primary btn-sm', 'pr-dl', ['Unduh Preset', 'Download Preset'], downloadPreset),
+      button('btn-ghost btn-sm', 'pr-ul', ['Unggah Preset', 'Upload Preset'], function () { fileIn.click(); }),
+      button('btn-ghost btn-sm', 'pr-link', ['Salin Tautan Hermes', 'Copy Hermes Link'], copyLink)
     ]), fileIn,
-    noteEl('Presets are stored in this browser’s localStorage (no login) and are portable as .json files.')
+    el('div', { class: 'acts-row' }, [
+      el('p', { class: 'consent' }, [consentText(), document.createTextNode(' '), disclaimerLink()]),
+      button('btn-ghost btn-sm', 'pr-wipe', ['Hapus Data', 'Delete Data'], wipeData)
+    ])
   ]));
   g = null; void g;
 }
@@ -1155,9 +1349,9 @@ function persist() { ls('set', KEY.active, JSON.stringify(state.cfg)); }
 function updateReadout() {
   var c = state.cfg, r = correction(c, c.calibration.observed_dx_mm, c.calibration.observed_dy_mm), sgn = function (v) { return (v >= 0 ? '+' : '') + v.toFixed(2); };
   var out = $('#cal-readout'); if (!out) return;
-  out.textContent = 'Current back offset' + ': X ' + sgn(c.duplex.back_offset_x_mm) + '  Y ' + sgn(c.duplex.back_offset_y_mm) + ' mm\n' +
-    'After applying' + ':        X ' + sgn(r[0]) + '  Y ' + sgn(r[1]) + ' mm\n' +
-    'Round / pass' + ': ' + c.calibration.calibration_round + ' / ' + c.calibration.pass_label;
+  out.textContent = (lang() === 'en' ? 'Current back offset' : 'Offset belakang saat ini') + ': X ' + sgn(c.duplex.back_offset_x_mm) + '  Y ' + sgn(c.duplex.back_offset_y_mm) + ' mm\n' +
+    (lang() === 'en' ? 'After applying' : 'Setelah diterapkan') + ':        X ' + sgn(r[0]) + '  Y ' + sgn(r[1]) + ' mm\n' +
+    (lang() === 'en' ? 'Round / pass' : 'Ronde / pass') + ': ' + c.calibration.calibration_round + ' / ' + c.calibration.pass_label;
   out.style.whiteSpace = 'pre-wrap';
 }
 function applyObservation() {
@@ -1182,12 +1376,12 @@ function savedPresets() {
 function storeSaved(o) { ls('set', KEY.presets, JSON.stringify(o)); }
 function refreshPresetList(selected) {
   var sel = $('#preset-sel'); sel.textContent = '';
-  var g1 = el('optgroup', { label: 'Built-in' });
+  var g1 = el('optgroup', { label: lang() === 'en' ? 'Built-in' : 'Bawaan' });
   BUILTIN.forEach(function (b) { g1.appendChild(el('option', { value: 'b:' + b.id, text: b.cfg.name })); });
   sel.appendChild(g1);
   var sv = savedPresets(), keys = Object.keys(sv).sort();
   if (keys.length) {
-    var g2 = el('optgroup', { label: 'Saved on this device' });
+    var g2 = el('optgroup', { label: lang() === 'en' ? 'Saved on this device' : 'Tersimpan di perangkat ini' });
     keys.forEach(function (k) { g2.appendChild(el('option', { value: 's:' + k, text: k })); }); sel.appendChild(g2);
   }
   if (selected) sel.value = selected;
@@ -1268,7 +1462,7 @@ async function loadFile(which, file) {
   try {
     await ensurePdfLib(); setStatus(t('building'));
     var art = await readArt(file); state[which] = art; state.sheet = 0; updateNames(); schedule();
-    setStatus(t('loaded') + art.name + ' (' + art.pages.length + t('pages') + ')' + (art.note ? ' — ' + art.note : ''), 'ok');
+    setStatus(t('loaded') + art.name + ' (' + art.pages.length + t('pages') + ')' + (art.note ? ' · ' + art.note : ''), 'ok');
   } catch (e) { setStatus(e.message || String(e), 'err'); }
 }
 async function loadSample() {
@@ -1285,21 +1479,26 @@ async function doExport(kind, which) {
     var tag = kind === 'cal' ? 'calibration-' + (which === 'both' ? 'A-B' : 'side' + which) : (which === 'both' ? 'A-B' : 'side' + which);
     var name = safeName(state.cfg.name) + '-' + tag + '.pdf';
     download(r.bytes, name, 'application/pdf');
-    setStatus(t('exported') + name + ' · ' + r.pages + t('pages') + ' · ' + sheetSize(state.cfg).join('×') + ' mm · 100%' + (kind !== 'cal' && which === 'both' && !hasBack() ? ' — ' + t('frontOnly') : ''), 'ok');
+    setStatus(t('exported') + name + ' · ' + r.pages + t('pages') + ' · ' + sheetSize(state.cfg).join('×') + ' mm · 100%' + (kind !== 'cal' && which === 'both' && !hasBack() ? ' · ' + t('frontOnly') : ''), 'ok');
   } catch (e) { setStatus(t('exportFail') + (e.message || e), 'err'); }
 }
 
 /* ======================================================================
    Language, theme, nav, wiring
    ====================================================================== */
-function applyLang() {
-  var h = document.documentElement; h.lang = 'en';
+function applyLang(l, silent) {
+  var h = document.documentElement; h.lang = l;
+  $$('[data-id]').forEach(function (n) { var v = n.getAttribute('data-' + l); if (v != null) n.innerHTML = v; });
+  $$('[data-aria-id]').forEach(function (n) { var v = n.getAttribute('data-aria-' + l); if (v) n.setAttribute('aria-label', v); });
+  $('#id-btn').classList.toggle('active', l === 'id'); $('#id-btn').setAttribute('aria-pressed', String(l === 'id'));
+  $('#en-btn').classList.toggle('active', l === 'en'); $('#en-btn').setAttribute('aria-pressed', String(l === 'en'));
+  if (!silent) ls('set', KEY.lang, l);
   refreshPresetList($('#preset-sel') ? $('#preset-sel').value : null); updateNames(); updateReadout(); schedule();
 }
 function applyTheme(light, silent) {
   var h = document.documentElement; h.classList.toggle('light', light); h.classList.toggle('dark', !light);
   $('#theme-btn').setAttribute('aria-pressed', String(light));
-  var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', light ? '#FFFFFF' : '#0B0B0E');
+  var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', light ? '#9aa3b0' : '#0b0d10');
   if (!silent) ls('set', KEY.theme, light ? 'light' : 'dark');
 }
 
@@ -1308,13 +1507,14 @@ async function init() {
   /* restore active config */
   var saved = ls('get', KEY.active);
   if (saved) { try { state.cfg = normalizePreset(JSON.parse(saved)); } catch (e) { state.cfg = normalizePreset({}); } }
-  applyLang();
+  initGate();
+  initZoom();
+  var l = ls('get', KEY.lang); applyLang(l === 'en' ? 'en' : 'id', true);
   applyTheme(document.documentElement.classList.contains('light'), true);
   refreshPresetList(); writeForm(); updateNames();
   $('#controls').addEventListener('input', onFormInput); $('#controls').addEventListener('change', onFormInput);
+  $('#id-btn').addEventListener('click', function () { applyLang('id'); }); $('#en-btn').addEventListener('click', function () { applyLang('en'); });
   $('#theme-btn').addEventListener('click', function () { applyTheme(!document.documentElement.classList.contains('light')); });
-  $('#hamburger').addEventListener('click', function () { var o = $('#nav-links').classList.toggle('open'); this.setAttribute('aria-expanded', String(o)); });
-  $$('#nav-links a').forEach(function (a) { a.addEventListener('click', function () { $('#nav-links').classList.remove('open'); $('#hamburger').setAttribute('aria-expanded', 'false'); }); });
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   $('#url-x').addEventListener('click', function () { $('#url-banner').hidden = true; });
   $$('#seg-view button').forEach(function (b) { b.addEventListener('click', function () { state.view = b.getAttribute('data-v'); $$('#seg-view button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); schedule(); }); });
@@ -1343,6 +1543,5 @@ async function init() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-</div></div>
 </body>
 </html>

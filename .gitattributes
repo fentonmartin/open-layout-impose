@@ -1,0 +1,2 @@
+# Vendor bundles are checked with SRI hashes: keep them byte-for-byte (no CRLF conversion on Windows).
+vendor/** -text
